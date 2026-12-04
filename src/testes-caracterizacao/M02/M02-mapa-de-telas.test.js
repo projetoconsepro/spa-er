@@ -112,7 +112,7 @@ describe('M02 · mapa de telas', () => {
     // uma monitora abre o do cliente. Nenhum é fechado.
   });
 
-  test('M02-08 · o pacote inclui praticamente todo o código-fonte: 136 dos 137 arquivos', () => {
+  test('M02-08 · o pacote inclui praticamente todo o código-fonte: 141 dos 142 arquivos', () => {
     // Alcance a partir de src/index.js, seguindo imports relativos.
     const resolver = (base, rel) => {
       const p = path.resolve(path.dirname(base), rel);
@@ -134,8 +134,8 @@ describe('M02 · mapa de telas', () => {
     const fonte = todosOsArquivos(SRC).filter((f) => !f.includes('testes-caracterizacao'));
     const mortos = fonte.filter((f) => !vistos.has(f)).map((f) => path.relative(SRC, f).split(path.sep).join('/'));
 
-    expect(fonte.length).toBe(137);
-    expect(fonte.length - mortos.length).toBe(136);
+    expect(fonte.length).toBe(142);
+    expect(fonte.length - mortos.length).toBe(141);
     expect(mortos).toEqual(['util/Paginacao.jsx']);
     // Um único pacote: todo perfil baixa as telas de todos os outros.
   });
