@@ -125,6 +125,43 @@
     width: 94% !important;
 }
 
+.divPersDupla{
+    width: calc(92% + 1.25rem) !important;
+}
+
+.btnAlternancia.btn{
+    font-size: 0.8rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px){
+    .grupoPeriodoArrecadacao > .btn{
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 400px){
+    .btnAlternancia.btn{
+        font-size: 0.72rem;
+        padding-left: 0.3rem;
+        padding-right: 0.3rem;
+    }
+}
+
+@media (max-width: 359px){
+    .btnAlternancia.btn{
+        white-space: normal;
+        line-height: 1.15;
+    }
+}
+
+.btnAlternancia.btn-primary.btn:hover,
+.btnAlternancia.btn-primary.btn:focus{
+    color: #ffffff !important;
+}
+
 .form-check-label{
     float: left;
 }
