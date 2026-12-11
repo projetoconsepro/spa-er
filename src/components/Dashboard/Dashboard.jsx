@@ -170,8 +170,10 @@ const Dashboard = () => {
             total_geral: item.total_geral,
             total_pix: item.total_pix,
             total_dinheiro: item.total_dinheiro,
+            total_debito_automatico: item.total_debito_automatico,
             movimentos: item.movimentos,
             notificacoes: item.notificacoes,
+            debitos_automaticos: item.debitos_automaticos,
           }));
           setInformacoesMonitoras(newData);
         } else {
@@ -439,13 +441,15 @@ const Dashboard = () => {
     finalY += 4;
     autoTable(doc, {
       startY: finalY,
-      head: [["Monitor", "N° Movimentos", "N° Notificações", "Dinheiro", "Pix", "Valor total"]],
+      head: [["Monitor", "N° Movimentos", "N° Notificações", "N° Débitos automáticos", "Dinheiro", "Pix", "Débito automático", "Valor total"]],
       body: (informacoesMonitoras || []).map(item => [
         item.nome,
         item.movimentos,
         item.notificacoes,
+        item.debitos_automaticos,
         `R$ ${item.total_dinheiro}`,
         `R$ ${item.total_pix}`,
+        `R$ ${item.total_debito_automatico}`,
         `R$ ${item.total_geral}`
       ]),
       theme: "grid",
@@ -883,7 +887,13 @@ const Dashboard = () => {
                           ‎
                         </Text>
                         <Text size="sm" weight={400}>
+                          <RiMoneyDollarCircleLine />‎ Total débito automático: R$ {item.total_debito_automatico}
+                        </Text>
+                        <Text size="sm" weight={400}>
                           <AiOutlineInfoCircle />‎ N° de movimentos: {item.movimentos}
+                        </Text>
+                        <Text size="sm" weight={400}>
+                          <AiOutlineInfoCircle />‎ N° de débitos automáticos: {item.debitos_automaticos}
                         </Text>
                         <Text size="sm" weight={400} color="red">
                           <AiOutlineInfoCircle />‎ N° de notificações:{" "}
