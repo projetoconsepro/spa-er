@@ -16,9 +16,20 @@ import GraficoValorSetor from "./GraficoValorSetor";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import Logo from "../../util/logoconseproof2.png";
+import AtualizacaoInfo from "./AtualizacaoInfo";
+import ArrecadacaoFormaPagamento from "./ArrecadacaoFormaPagamento";
+import { INTERVALO_ATUALIZACAO_DASHBOARD_MS } from "../../util/intervaloDashboard";
+import { formatarReais } from "../../util/formatarReais";
+import {
+  COLUNAS_TABELA_ARRECADACAO,
+  formatarCelulasLinhaArrecadacao,
+  formatarQuantidade,
+  montarLinhasTabelaArrecadacao,
+} from "../../util/arrecadacao";
 
 const Dashboard = () => {
   const [setores, setSetores] = useState([]);
+  const [arrecadacaoRelatorio, setArrecadacaoRelatorio] = useState(null);
   const [informacoesSetores, setInformacoesSetores] = useState([]);
   const [informacoesMonitoras, setInformacoesMonitoras] = useState([]);
   const [dadosDebito, setDadosDebito] = useState([]);
@@ -159,8 +170,10 @@ const Dashboard = () => {
             total_geral: item.total_geral,
             total_pix: item.total_pix,
             total_dinheiro: item.total_dinheiro,
+            total_debito_automatico: item.total_debito_automatico,
             movimentos: item.movimentos,
             notificacoes: item.notificacoes,
+            debitos_automaticos: item.debitos_automaticos,
           }));
           setInformacoesMonitoras(newData);
         } else {
@@ -360,37 +373,10 @@ const Dashboard = () => {
   
     const interval = setInterval(() => {
       atualizarDados();
-    }, 600000);
+    }, INTERVALO_ATUALIZACAO_DASHBOARD_MS);
   
     return () => clearInterval(interval);
   }, []);
-
-const AtualizacaoInfo = ({ data }) => {
-  if (!data) return null;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        right: "0.8rem",
-        bottom: "0.6rem",
-        display: "flex",
-        justifyContent: "flex-end",
-        alignItems: "flex-end",
-        width: "auto",
-      }}
-    >
-      <span
-        style={{
-          fontSize: "0.8rem",
-          color: "#888",
-          marginRight: "0.5rem",
-        }}
-      >
-        Atualizado em: {data.toLocaleString()}
-      </span>
-    </div>
-  );
-};
 
     const gerarRelatorioPDF = () => {
     const user = localStorage.getItem("user");
@@ -455,13 +441,15 @@ const AtualizacaoInfo = ({ data }) => {
     finalY += 4;
     autoTable(doc, {
       startY: finalY,
-      head: [["Monitor", "N° Movimentos", "N° Notificações", "Dinheiro", "Pix", "Valor total"]],
+      head: [["Monitor", "N° Movimentos", "N° Notificações", "N° Débitos automáticos", "Dinheiro", "Pix", "Débito automático", "Valor total"]],
       body: (informacoesMonitoras || []).map(item => [
         item.nome,
         item.movimentos,
         item.notificacoes,
+        item.debitos_automaticos,
         `R$ ${item.total_dinheiro}`,
         `R$ ${item.total_pix}`,
+        `R$ ${item.total_debito_automatico}`,
         `R$ ${item.total_geral}`
       ]),
       theme: "grid",
@@ -486,7 +474,31 @@ const AtualizacaoInfo = ({ data }) => {
       styles: { fontSize: 10 },
       margin: { left: 15, right: 15 }
     });
-  
+
+    if (arrecadacaoRelatorio) {
+      finalY = doc.lastAutoTable.finalY + 10;
+      doc.text(`Arrecadação por forma de pagamento (${arrecadacaoRelatorio.periodo})`, 15, finalY);
+      finalY += 4;
+      autoTable(doc, {
+        startY: finalY,
+        head: [COLUNAS_TABELA_ARRECADACAO],
+        body: montarLinhasTabelaArrecadacao(arrecadacaoRelatorio.dados).map((linha) =>
+          formatarCelulasLinhaArrecadacao(linha, formatarReais)
+        ),
+        theme: "grid",
+        styles: { fontSize: 10 },
+        margin: { left: 15, right: 15 }
+      });
+      if (arrecadacaoRelatorio.saldo) {
+        finalY = doc.lastAutoTable.finalY + 8;
+        doc.text(
+          `Saldo total dos usuários: ${formatarReais(arrecadacaoRelatorio.saldo.saldoTotal)} (${formatarQuantidade(arrecadacaoRelatorio.saldo.quantidadeUsuarios)} usuários com saldo)`,
+          15,
+          finalY
+        );
+      }
+    }
+
     const totalPages = doc.internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
@@ -724,6 +736,9 @@ const AtualizacaoInfo = ({ data }) => {
                     <AtualizacaoInfo data={ultimaAtualizacao} />
                   </div>
                 </div>
+                <div className="divPersDupla">
+                  <ArrecadacaoFormaPagamento aoAtualizar={setArrecadacaoRelatorio} />
+                </div>
               </Group>
             </div>
 
@@ -811,6 +826,9 @@ const AtualizacaoInfo = ({ data }) => {
                   <AtualizacaoInfo data={ultimaAtualizacao} />
                 </div>
               </div>
+              <div className="row mt-3">
+                <ArrecadacaoFormaPagamento aoAtualizar={setArrecadacaoRelatorio} />
+              </div>
 
           </div>
         )}              <Carousel
@@ -869,7 +887,13 @@ const AtualizacaoInfo = ({ data }) => {
                           ‎
                         </Text>
                         <Text size="sm" weight={400}>
+                          <RiMoneyDollarCircleLine />‎ Total débito automático: R$ {item.total_debito_automatico}
+                        </Text>
+                        <Text size="sm" weight={400}>
                           <AiOutlineInfoCircle />‎ N° de movimentos: {item.movimentos}
+                        </Text>
+                        <Text size="sm" weight={400}>
+                          <AiOutlineInfoCircle />‎ N° de débitos automáticos: {item.debitos_automaticos}
                         </Text>
                         <Text size="sm" weight={400} color="red">
                           <AiOutlineInfoCircle />‎ N° de notificações:{" "}
