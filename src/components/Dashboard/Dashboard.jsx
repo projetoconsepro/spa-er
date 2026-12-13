@@ -833,7 +833,7 @@ const Dashboard = () => {
           </div>
         )}              <Carousel
                 slideGap="md"
-                height={160}
+                height={210}
                 slideSize={window.innerWidth < 768 ? "90%" : "24%"}
               dragFree
               align={informacoesMonitoras.length === 0 ? "center" : "start"}
@@ -871,7 +871,7 @@ const Dashboard = () => {
                   >
  <Grid className="pe-0 ps-4">
 
-                      <Grid.Col span={9} className="px-0 pt-0">
+                      <Grid.Col span={12} className="px-0 pt-0">
                         <Text size="sm" className="py-1" weight={500} style={{ maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           Monitor: {item.nome}
                         </Text>
