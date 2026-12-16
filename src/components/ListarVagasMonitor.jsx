@@ -8,6 +8,7 @@ import { Button, Group } from "@mantine/core";
 import { IconParking, IconReload } from "@tabler/icons-react";
 import CalcularValidade from "../util/CalcularValidade";
 import ValidarRequisicao from "../util/ValidarRequisicao";
+import ehVagaSemLugar from "../util/vagaSemLugar";
 import { VagaMonitor } from "./VagaMonitor";
 
 const ListarVagasMonitor = () => {
@@ -59,7 +60,7 @@ const ListarVagasMonitor = () => {
     const horaAtual = `${hora}:${minutos}:${segundos}`;
 
     array.forEach((objeto) => {
-      if (objeto.numero !== 0) {
+      if (!ehVagaSemLugar(objeto.numero)) {
         if (objeto.estacionado === "S") {
           estacionadoSCount++;
           if (objeto.temporestante < horaAtual && objeto.numero_notificacoes_pendentess === 0) {
@@ -134,7 +135,7 @@ const ListarVagasMonitor = () => {
         for (let i = 0; i < response?.data?.data.length; i++) {
           setSalvaSetor(response.data.data[0].nome);
 
-          if (response.data.data[i].numero !== 0) {
+          if (!ehVagaSemLugar(response.data.data[i].numero)) {
             const updatedItem = {
               numero: response.data.data[i].numero,
               corvaga: response.data.data[i].cor,
